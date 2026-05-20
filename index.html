@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Needleman-Wunsch 序列比对 - WebAssembly</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Needleman-Wunsch 全局序列比对</h1>
+            <p class="subtitle">基于 WebAssembly 的高性能基因序列比对工具</p>
+        </header>
+
+        <div class="main-content">
+            <section class="input-section">
+                <h2>📁 输入 FASTA 文件</h2>
+                <div class="file-upload-container">
+                    <div class="file-upload">
+                        <label for="file1">序列 1:</label>
+                        <input type="file" id="file1" accept=".fasta,.fa,.fna,.txt">
+                        <div class="file-info" id="file1-info">未选择文件</div>
+                        <textarea id="seq1" placeholder="或直接输入序列 1..." rows="4"></textarea>
+                    </div>
+                    <div class="file-upload">
+                        <label for="file2">序列 2:</label>
+                        <input type="file" id="file2" accept=".fasta,.fa,.fna,.txt">
+                        <div class="file-info" id="file2-info">未选择文件</div>
+                        <textarea id="seq2" placeholder="或直接输入序列 2..." rows="4"></textarea>
+                    </div>
+                </div>
+
+                <h2>⚙️ 比对参数</h2>
+                <div class="params-container">
+                    <div class="param-group">
+                        <label for="match-score">匹配得分: <span id="match-value">2</span></label>
+                        <input type="range" id="match-slider" min="-5" max="10" value="2" step="1" class="param-slider">
+                        <input type="number" id="match-score" value="2" step="1" class="param-number">
+                    </div>
+                    <div class="param-group">
+                        <label for="mismatch-score">错配罚分: <span id="mismatch-value">-1</span></label>
+                        <input type="range" id="mismatch-slider" min="-10" max="5" value="-1" step="1" class="param-slider">
+                        <input type="number" id="mismatch-score" value="-1" step="1" class="param-number">
+                    </div>
+                    <div class="param-group">
+                        <label for="gap-penalty">空位罚分: <span id="gap-value">-2</span></label>
+                        <input type="range" id="gap-slider" min="-10" max="5" value="-2" step="1" class="param-slider">
+                        <input type="number" id="gap-penalty" value="-2" step="1" class="param-number">
+                    </div>
+                </div>
+
+                <div class="options-container">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="auto-recalc" checked>
+                        <span>参数变化时自动重新计算</span>
+                    </label>
+                </div>
+
+                <button id="align-btn" class="align-btn" disabled>开始比对</button>
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>计算中...</span>
+                </div>
+            </section>
+
+            <section class="output-section">
+                <h2>📊 比对结果</h2>
+                <div id="results" class="results-container">
+                    <div class="placeholder">请上传 FASTA 文件或输入序列后点击"开始比对"</div>
+                </div>
+            </section>
+        </div>
+
+        <section class="matrix-section" id="matrix-section" style="display: none;">
+            <h2>📈 得分矩阵与回溯路径</h2>
+            <div class="matrix-controls">
+                <label>
+                    <input type="checkbox" id="show-traceback" checked>
+                    显示回溯路径
+                </label>
+                <label>
+                    <input type="checkbox" id="show-scores" checked>
+                    显示得分值
+                </label>
+            </div>
+            <div id="matrix-container" class="matrix-container"></div>
+            <div class="legend">
+                <span class="legend-item"><span class="legend-box diagonal"></span> 对角线 (匹配/错配)</span>
+                <span class="legend-item"><span class="legend-box up"></span> 向上 (序列1空位)</span>
+                <span class="legend-item"><span class="legend-box left"></span> 向左 (序列2空位)</span>
+                <span class="legend-item"><span class="legend-box path"></span> 最优路径</span>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
